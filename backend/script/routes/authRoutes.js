@@ -1,0 +1,10 @@
+const express = require('express');
+const { signupAdmin, login, getMe, getDemoUsers, demoSwitchUser } = require('../controllers/authController');
+const { authenticate } = require('../middleware/auth');
+const router = express.Router();
+router.post('/signup', signupAdmin);
+router.post('/login', login);
+router.get('/me', authenticate, getMe);
+router.get('/demo-users', getDemoUsers);
+router.post('/demo-switch', authenticate, demoSwitchUser);
+module.exports = router;
