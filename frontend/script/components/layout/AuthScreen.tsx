@@ -247,6 +247,7 @@ export function AuthScreen({ initialMode = "login" }: AuthScreenProps) {
                     autoComplete="new-password"
                   />
                 </div>
+
                 <button type="submit" className="btn btn-primary btn-full" disabled={submitting}>
                   {submitting ? "Creating Workspace..." : "Create Organization & Sign In"}
                 </button>
@@ -280,6 +281,15 @@ export function AuthScreen({ initialMode = "login" }: AuthScreenProps) {
                     autoComplete="current-password"
                   />
                 </div>
+                <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "-10px" }}>
+  <button
+    type="button"
+    className="btn-link"
+    onClick={() => router.push("/forgot-password")}
+  >
+    Forgot Password?
+  </button>
+</div>
                 <button type="submit" className="btn btn-primary btn-full" disabled={submitting}>
                   {submitting ? "Signing in..." : "Log In to Workspace"}
                 </button>

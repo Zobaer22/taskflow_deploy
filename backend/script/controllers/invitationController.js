@@ -6,6 +6,7 @@ const { uid, generateInviteToken, isValidEmail, createHttpError } = require('../
 const { pickAvatarColor } = require('../utils/constants');
 const { logActivity } = require('../services/activityService');
 const { createNotification, notifyOrgAdmins } = require('../services/notificationService');
+const { sendInvitationEmail } = require('../services/emailService');
 async function listInvitations(req, res, next) {
   try {
     const { orgId } = req.user;
@@ -63,6 +64,16 @@ async function createInvitation(req, res, next) {
                    team_role AS "teamRole", status, created_at AS "createdAt"`,
         [teamRole, existingPending.rows[0].id]
       );
+            const inviteUrl = `${env.clientOrigin}/invite/${encodeURIComponent(updated.rows[0].token)}`;
+
+      await sendInvitationEmail(
+        email,
+        inviteUrl,
+        orgName,
+        teamName,
+        teamRole
+      );
+
       return res.json({ invitation: { ...updated.rows[0], teamName } });
     }
     const invInsert = await query(
@@ -73,11 +84,22 @@ async function createInvitation(req, res, next) {
       [uid('inv'), generateInviteToken(orgName, email), orgId, teamId, email, teamRole, adminId]
     );
 
-    await logActivity({
+        await logActivity({
       orgId,
       actorId: adminId,
       text: `${adminName} sent an invite link to ${email}${teamName ? ` for ${teamName}` : ''} (${teamRole})`,
     });
+
+    const inviteUrl = `${env.clientOrigin}/invite/${encodeURIComponent(invInsert.rows[0].token)}`;
+
+    await sendInvitationEmail(
+      email,
+      inviteUrl,
+      orgName,
+      teamName,
+      teamRole
+    );
+
     return res.status(201).json({ invitation: { ...invInsert.rows[0], teamName } });
   } catch (err) {
     return next(err);
